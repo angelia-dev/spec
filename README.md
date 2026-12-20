@@ -36,7 +36,7 @@ All three are **drafts** (see [Versioning](#versioning)). The set of event types
 
 ## REST API
 
-[`openapi/angelia.v1.yaml`](openapi/angelia.v1.yaml) specifies the REST API of an Angelia instance (draft): watches, their known versions, the event log (cursor pull and server-sent events), sinks, write-only stored secrets, API tokens (the token itself is returned once, when it is created), the caller (`/v1/me`), the admin UI's browser sessions and its access list, subscriptions, deliveries with the dead-letter view and replay, plugins, and a template preview. Watches, sinks and subscriptions carry an `ETag` for conditional writes. Its event payload references the release event schemas above. Naming, pagination, errors, auth and versioning: [docs/api.md](docs/api.md).
+[`openapi/angelia.v1.yaml`](openapi/angelia.v1.yaml) specifies the REST API of an Angelia instance (draft): watches, their known versions, the event log (cursor pull and server-sent events), sinks, write-only stored secrets, API tokens (the token itself is returned once, when it is created), the caller (`/v1/me`), the instance's build version (`/v1/version`), the admin UI's browser sessions and its access list, subscriptions, deliveries with the dead-letter view and replay, plugins, and a template preview. Watches, sinks and subscriptions carry an `ETag` for conditional writes. Its event payload references the release event schemas above. Naming, pagination, errors, auth and versioning: [docs/api.md](docs/api.md).
 
 Lint locally:
 
