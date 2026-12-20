@@ -1,0 +1,1 @@
+{"name": "platform-ci", "id": "01JBX1YB3C4D5E6F7G8H9J0K1M", "managed_by": "api", "sink": "ci-webhook", "filter": {"source": [], "labels": {"team": "platform"}, "bump": [], "package": "", "type": ["release.published"]}, "policy": {"prerelease": null, "cooldown": "0"}, "template": "", "labels": {"team": "ci"}}
