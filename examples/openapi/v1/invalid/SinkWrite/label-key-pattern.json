@@ -1,0 +1,1 @@
+{"kind": "webhook", "config": {"url": "https://ci.example.com/hooks/angelia"}, "labels": {"-team": "ci"}}
