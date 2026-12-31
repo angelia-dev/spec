@@ -52,7 +52,7 @@ A successful call returns `structuredContent` that validates against the tool's 
 
 A failed call is a tool result with `isError: true`, so the agent sees the reason and can act on it. It has one `text` block holding a problem details object ([RFC 9457](https://www.rfc-editor.org/rfc/rfc9457)) as JSON, and no `structuredContent`:
 
-- When a REST call answers with a problem (`400`, `401`, `403`, `404`, `409`, `410`, `413`, `422`, `500`, `503`), the text is that problem as the REST API sent it: `type`, `title`, `status`, `detail` and every extension member, including `required_scope` for `403`, `oldest_seq` for `410` and `errors` for `422`. The problem types are listed in [docs/api.md](api.md#problem-types).
+- When a REST call answers with a problem (`400`, `401`, `403`, `404`, `409`, `410`, `413`, `422`, `429`, `500`, `503`), the text is that problem as the REST API sent it: `type`, `title`, `status`, `detail` and every extension member, including `required_scope` for `403`, `oldest_seq` for `410` and `errors` for `422`. The problem types are listed in [docs/api.md](api.md#problem-types).
 - Failures that have no REST problem use the same shape with a type from the list below.
 
 JSON-RPC protocol errors (`-32700`, `-32600`, `-32601`, `-32602`) are only for malformed MCP requests: invalid JSON-RPC, an unknown method or an unknown tool name. The server validates tool arguments itself, before the tool's handler runs (the core registers the tools with the SDK's low-level `Server.AddTool` and its own validation, not the typed `AddTool`, whose validation error is free text), so arguments that fail the `inputSchema` are the tool error `invalid-arguments`, not `-32602`.
