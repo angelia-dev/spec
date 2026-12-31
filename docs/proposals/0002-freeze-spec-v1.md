@@ -1,11 +1,11 @@
 # Proposal 0002: freeze spec v1 (schemas, OpenAPI, MCP tools)
 
-- **Status:** Proposed (draft, waiting for the maintainer)
+- **Status:** Accepted (2026-12-31), with the recommended answer to every question; see [the answers](#answers)
 - **Date:** 2026-12-31
 - **Story:** angelia-dev/spec#4 (Human-led), part of the epic angelia-dev/angelia#25 (Spec v1 and 1.0 release)
 - **Sources read:** spec `main` at `9b09695` (spec 0.18.0): `schemas/`, `openapi/angelia.v1.yaml`, `mcp/tools.v1.json`, `webhooks/`, `docs/`, README. Core repository `main` at `637d9f7`: `AGENTS.md`, `api/README.md` (vendored contract), ADR 0004, ADR 0012, ADR 0045.
 
-This proposal fills in spec#4, whose issue text is still an outline (`needs-spec`). It says what "spec 1.0.0" freezes, reviews every public field against that freeze, and writes the stability promise and the deprecation policy. **It changes no schema, OpenAPI or MCP field.** Each change it recommends is listed in section 8 as a follow-up PR, to be opened once the maintainer has answered the questions in section 7.
+This proposal fills in spec#4, whose issue text is still an outline (`needs-spec`). It says what "spec 1.0.0" freezes, reviews every public field against that freeze, and writes the stability promise and the deprecation policy. **It changes no schema, OpenAPI or MCP field.** Each change it recommends is listed in section 8 as a follow-up PR.
 
 ## 1. Summary
 
@@ -126,6 +126,27 @@ Request-only enums (`PrereleaseMode`, `ConsumerStart`, `TemplatePreviewRequest.s
 
 Each question gives the options, then a recommendation.
 
+### Answers
+
+The maintainer accepted the recommendation of every question on 2026-12-31.
+
+| Question | Answer |
+| --- | --- |
+| Q1, `dataschema` and `$id` URLs | (c), a project domain, if the domain of angelia-dev/angelia#37 is registered before the freeze; otherwise (a), keep today's URLs. No domain is registered today, so (a) applies until that changes. |
+| Q2, problem type URIs | Follow Q1: kept as they are under (a). |
+| Q3, closed enums in responses | (a): declared open with `x-angelia-open-enum`, documented and linted. |
+| Q4, closed objects in responses | (a) now; (b) when a 1.x minor release next touches these schemas. |
+| Q5, cooldown start | (a): core ADR 0012 accepted as written (angelia-dev/angelia#328). |
+| Q6, extension attribute names | (b): widened to `^[a-z0-9]+$`. |
+| Q7, `notes.body` limit | (a): frozen at 16384 bytes. |
+| Q8, `watch.labels` shape | Frozen as an object of string to string. |
+| Q9, `purl` refinements | (a): allowed in a minor release. |
+| Q10, versions | One SemVer for everything. |
+| Q11, releases | (a): every spec release is tagged, starting with `v0.18.0`. |
+| Q12, deprecation window | (a): at least 12 months or two core minor releases, whichever is longer. |
+
+### Options and recommendations
+
 **Q1. `dataschema` and `$id` URLs.** Today it is `https://github.com/angelia-dev/spec/schemas/release/v1.json`: an identifier that is not fetchable. It is a `const` in the envelope, so it cannot change after 1.0.0 without `v2`.
 
 - (a) Keep it forever as a non-fetchable identifier. No work, but consumers can never fetch the schema from `dataschema`.
@@ -204,11 +225,11 @@ Each question gives the options, then a recommendation.
 
 **Recommendation: (a).** Self-hosted users upgrade slowly, and a release event bus sits in CI/CD paths where a silent break is costly.
 
-## 8. Follow-up PRs once the questions are answered
+## 8. Follow-up PRs
 
-1. **Spec, pre-freeze (Human-led, contract change):** Q1 and Q2 URLs, Q3 `x-angelia-open-enum` markers and Spectral rule, Q4 and Q9 rules in the docs, Q6 pattern, stale text of section 6. Spec 0.19.0.
+1. **Spec, pre-freeze (Human-led, contract change):** Q1 and Q2 URLs, Q3 `x-angelia-open-enum` markers and Spectral rule, Q4 and Q9 rules in the docs, Q6 pattern, stale text of section 6. Spec 0.20.0 (0.19.0 was taken by #35 in the meantime).
 2. **Core:** settle ADR 0012 (Q5). Add a CI check that the vendored contract matches a spec tag (Q11).
-3. **Maintainer:** tag `v0.18.0`, then `v0.19.0`. Register the domain and set up Pages if Q1 is (c).
+3. **Maintainer:** tag `v0.18.0`, `v0.19.0`, then `v0.20.0`. Register the domain and set up Pages if Q1 is (c).
 4. **Spec 1.0.0-rc.1:** drop "draft" from the titles and descriptions, write the README → Versioning and Stability text from section 9, and add `docs/deprecations.md` (empty table). Vendor it into a core RC and run the core's contract tests and the agent example (#82) against it.
 5. **Spec 1.0.0:** tag it, then close spec#4. The core's v1.0 release decision is #103.
 
@@ -235,6 +256,6 @@ Spec `X.Y.Z` follows SemVer for the whole contract of section 2:
 
 - Something to be removed in the next major version is first **deprecated** in a minor release: `deprecated: true` in OpenAPI and JSON Schema, "Deprecated since X.Y, replaced by ..." in its description, and a row in `docs/deprecations.md`.
 - A deprecated REST operation answers with `Deprecation` (RFC 9745) and, once a removal date is set, `Sunset` (RFC 8594) headers.
-- A deprecated thing keeps working for at least the window decided in Q12, counted from the first core release that serves its replacement.
+- A deprecated thing keeps working for at least 12 months or two core minor releases, whichever is longer, counted from the first core release that serves its replacement.
 - A deprecated event type keeps being emitted next to its successor for that window, and a subscription filter can choose either.
 - Security fixes are the only exception: a change needed to close a vulnerability may skip the window, with an advisory and an ADR.
