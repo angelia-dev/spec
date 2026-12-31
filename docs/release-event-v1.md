@@ -27,7 +27,7 @@ The `$id` URLs are identifiers, not promised to be fetchable. Examples: [`exampl
 - **Every documented field is always present.** A field with no value is `null`, never omitted. Fields added later in a minor version are optional and may be absent in older events.
 - Timestamps are RFC 3339 in UTC with a `Z` suffix and at most millisecond precision, for example `2026-10-30T17:00:02.512Z`.
 - **Open sets.** The values of `source`, `scheme` and `notes.format` are documented lists, not closed enums: they match `^[a-z0-9][a-z0-9-]{0,62}$`, and consumers must accept values they do not know. The event `type` is an open set too (see [below](#event-types-are-an-open-set)). `bump` is a closed enum.
-- **Open objects, tolerant consumers.** Producers emit only the documented fields in `data` and its nested objects, and only the documented envelope attributes (no extension attributes in v1). Consumers **must ignore** fields and extension attributes they do not know: the `data` schema and its nested objects (`urls`, `notes`, `watch`) accept unknown properties, and the envelope schema accepts any attribute whose name is a valid CloudEvents extension name (`^[a-z0-9]{1,20}$`, for example `traceparent` added by a tracing intermediary). Other unknown envelope names are rejected. Adding a new optional field or attribute is therefore a **minor** change.
+- **Open objects, tolerant consumers.** Producers emit only the documented fields in `data` and its nested objects, and only the documented envelope attributes (no extension attributes in v1). Consumers **must ignore** fields and extension attributes they do not know: the `data` schema and its nested objects (`urls`, `notes`, `watch`) accept unknown properties, and the envelope schema accepts any attribute whose name is a valid CloudEvents extension name (`^[a-z0-9]+$`, of any length, for example `traceparent` added by a tracing intermediary). Other unknown envelope names are rejected. Adding a new optional field or attribute is therefore a **minor** change.
 
 ## Envelope attributes
 
@@ -40,10 +40,10 @@ The `$id` URLs are identifiers, not promised to be fetchable. Examples: [`exampl
 | `subject` | yes | For the release types, `<source kind>:<package>@<version>` with the raw version, for example `pypi:requests@2.33.0`, `npm:@angular/core@17.3.0`, `github-release:cli/cli@v2.62.0`. |
 | `time` | yes | When the event was **emitted** (the end of the check that emitted it). With a cooldown this is later than `data.detected_at`. Same format as the `data` timestamps, for example `2026-10-30T17:00:02.512Z`. |
 | `datacontenttype` | yes | `"application/json"`. |
-| `dataschema` | yes | For the release types, `"https://github.com/angelia-dev/spec/schemas/release/v1.json"`. Once the spec repository has release tags it will name a tagged, versioned URL instead. |
+| `dataschema` | yes | For the release types, `"https://github.com/angelia-dev/spec/schemas/release/v1.json"`. An identifier, compared as a string and not promised to be fetchable. It is frozen at spec 1.0.0 and changes only if the project registers its own domain before then. |
 | `data` | yes | The payload described below. |
 
-v1 defines **no extension attributes**, and Angelia emits none. Consumers must ignore extension attributes they find anyway (a broker or tracing intermediary may add `traceparent`, for example); the envelope schema allows any name matching `^[a-z0-9]{1,20}$`. `partitionkey` (the CloudEvents Partitioning extension) is planned with the NATS, MQTT and Kafka sinks, as an additive change.
+v1 defines **no extension attributes**, and Angelia emits none. Consumers must ignore extension attributes they find anyway (a broker or tracing intermediary may add `traceparent`, for example); the envelope schema allows any name matching `^[a-z0-9]+$`. `partitionkey` (the CloudEvents Partitioning extension) is planned with the NATS, MQTT and Kafka sinks, as an additive change.
 
 The per-delivery `idempotency-key` and the Standard Webhooks `webhook-id` are delivery headers, not CloudEvents attributes.
 
@@ -154,7 +154,7 @@ A `release.yanked` event repeats the classification of the event the watch emitt
 ### `cooldown_satisfied_at`
 
 - **Type:** timestamp or null. **Required, nullable.**
-- When the version passed the watch's cooldown: cooldown start + cooldown. The start is `published_at` for kinds whose date the registry assigns (`pypi`, `npm`, `crates`, `github-release`) when it is not after `detected_at`, and `detected_at` otherwise (this basis rule is still pending in the core repository).
+- When the version passed the watch's cooldown: cooldown start + cooldown. The start is `published_at` for kinds whose date the registry assigns (`pypi`, `npm`, `crates`, `github-release`) when it is not after `detected_at`, and `detected_at` otherwise (core ADR 0012 §6).
 - `null` when the watch has no cooldown. Always `null` on `release.yanked`.
 - Example: `"2026-10-30T14:02:11Z"`
 
@@ -249,6 +249,7 @@ General rules, from the purl specification (the one deliberate deviation is the 
 - The version is the **raw** upstream version (`data.version`), so the purl names exactly what the registry serves.
 - When the watch uses a non-default registry (the instance configuration's `sources.<kind>.base_url`), the purl gets the `repository_url` qualifier with that base URL. On the public registry it has no qualifier.
 - The purl type is the purl specification's, not Angelia's source kind: `cargo`, not `crates`; `golang`, not `go-proxy`.
+- **A purl can become more precise in a minor release.** A `null` can become a purl, and a versionless purl can gain its version (an `oci` digest, for example). This refines a value and is not a breaking change: consumers must not rely on a purl being `null` or versionless. A purl that already names a version keeps its form within v1.
 
 | Source kind | purl | Name and case rules | Example |
 | --- | --- | --- | --- |
