@@ -2,7 +2,7 @@
 
 Angelia event schema (CloudEvents types, JSON Schema) and OpenAPI specification.
 
-**Status:** pre-alpha / Phase 0. Nothing here is usable yet.
+**Status:** 0.x draft. [Angelia](https://github.com/angelia-dev/angelia) v0.3.0 implements spec 0.18.0. It can still change until spec 1.0.0 freezes it (see [Versioning](#versioning) and [proposal 0002](docs/proposals/0002-freeze-spec-v1.md)).
 
 Part of [Angelia](https://github.com/angelia-dev), the self-hosted release event bus. See the [core repository](https://github.com/angelia-dev/angelia) for the design docs.
 
@@ -77,34 +77,22 @@ The vectors file is licensed under [CC-BY-4.0](LICENSE-SCHEMAS), like the schema
 
 Each event type is named `dev.angelia.<type>.v<major>`, and its schema lives at `schemas/<type>/v<major>.json`. The versioning follows SemVer:
 
-- **Additive change** (for example a new optional field, or a **new event type**): minor version bump. The existing `v<major>` schema is extended; a new event type adds its own schemas next to the others. New event types can appear in a minor release. Consumers must ignore events whose type they do not know.
+- **Additive change** (for example a new optional field, a new value of an open enum, or a **new event type**): minor version bump. The existing `v<major>` schema is extended; a new event type adds its own schemas next to the others. New event types can appear in a minor release. Consumers must ignore events whose type they do not know.
 
-Producers emit only the documented fields and, in v1, no CloudEvents extension attributes. Consumers **must ignore** unknown fields and extension attributes: the schemas accept them (in the envelope, any name matching the CloudEvents extension naming rule `^[a-z0-9]{1,20}$`), so that adding an optional field stays a minor change.
-- **Breaking change** (removing or renaming a field, changing a type, making an optional field required, or changing an enum): major version bump. A new `dev.angelia.<type>.v<major+1>` schema is added, and the change needs an ADR in the core [angelia](https://github.com/angelia-dev/angelia) repository.
+Producers emit only the documented fields and, in v1, no CloudEvents extension attributes. Consumers **must ignore** unknown fields and extension attributes: the schemas accept them (in the envelope, any name matching the CloudEvents extension naming rule `^[a-z0-9]+$`), so that adding an optional field stays a minor change.
+- **Breaking change** (removing or renaming a field, changing a type, making an optional field required, removing an enum value, or adding one to a closed enum): major version bump. A new `dev.angelia.<type>.v<major+1>` schema is added, and the change needs an ADR in the core [angelia](https://github.com/angelia-dev/angelia) repository.
 
 Published `v<major>` schemas are not edited in a breaking way.
 
 ## Open questions
 
-[Proposal 0001](docs/proposals/0001-release-event-v1-fields.md) was accepted with its recommendation for every question. What is still open or provisional for the release events before spec 1.0:
+Proposals [0001](docs/proposals/0001-release-event-v1-fields.md) (release event fields) and [0002](docs/proposals/0002-freeze-spec-v1.md) (the 1.0.0 freeze) were accepted with their recommendation for every question. What is left before or after spec 1.0:
 
-- **`notes.body` size limit.** Set at 16,384 bytes of UTF-8. No source fills `notes` yet, so the notes enrichment story (PRD F12) may revise the limit; the fields `notes.body` and `notes.truncated` stay. JSON Schema can only check a character count, so the byte limit is enforced by producers.
-- **`watch.labels` shape.** An object of string to string, as in the watch file and the subscription filter. To be revisited only if array-based consumers (SQL, BI tools) prove it necessary before 1.0.
-- **`dataschema` and `$id` URLs.** Today `https://github.com/angelia-dev/spec/schemas/...`, an identifier that is not fetchable as JSON. Once the repository has release tags, `dataschema` names a tagged, versioned URL; whether to move to a domain the project owns is undecided.
-- **Cooldown basis.** The rule for when a cooldown starts (`published_at` or `detected_at`, core ADR 0012 §6) is still pending in the core repository; it changes the value of `cooldown_satisfied_at`, not the schema. A field exposing the basis may be added later as an optional field.
-- **OCI purl.** Until the `oci` source reports manifest digests, its `purl` is versionless with a `tag` qualifier.
-- **GitLab purl.** A watch whose project is a numeric id has `purl: null` unless the source reports the project path.
+- **`dataschema`, `$id` and problem type URLs.** They stay the `https://github.com/angelia-dev/spec/...` identifiers of today, unless the project registers its own domain before the freeze.
+- **Subscription filter on `bump: prerelease`.** The `bump` filter accepts only `major`, `minor` and `patch`, and that set is closed ([docs/api.md](docs/api.md), item 66). If it should ever accept `prerelease`, that has to be decided before 1.0.0.
+- **OCI purl.** Until the `oci` source reports manifest digests, its `purl` is versionless with a `tag` qualifier. A minor release may refine it ([purl rules](docs/release-event-v1.md#purl-rules-per-source-kind)).
+- **GitLab purl.** A watch whose project is a numeric id has `purl: null` unless the source reports the project path. A minor release may refine it too.
 - **Later additive changes.** The `partitionkey` extension attribute (with the NATS, MQTT and Kafka sinks), a `release.unyanked` type, and a `release.advisory` type (PRD F15) are not in v1.
-- **Subscription filter on `bump: prerelease`.** The filter accepts only `major`, `minor`, `patch`; whether it should also accept `prerelease` is a watch-file question for the core repository.
-
-### Follow-ups in the core repo
-
-The accepted proposal changes things outside this repository. Each needs an issue in [angelia](https://github.com/angelia-dev/angelia):
-
-- **`instance.name` config key** (proposal Q3): a new instance configuration key, default `angelia`, pattern `^[a-z0-9][a-z0-9.-]{0,62}$`, used as `<instance>` in the envelope `source`.
-- **architecture.md §4 update**: rename `ecosystem` to `source`; the watch id is a bare ULID (not `w_123`) and the envelope `source` is `angelia://<instance>/watches/<watch_id>`; `time` is the emission time, not `detected_at`; add the new fields `normalized_version`, `backport` and `watch.name`.
-- **Emission rules for angelia-dev/angelia#106**: when each type is emitted, every field always present (`null`, never omitted), no extension attributes, and the purl built per source kind as [docs/release-event-v1.md](docs/release-event-v1.md) describes (for `pypi`, from the project name as PyPI reports it, not the PEP 503 form).
-- **Yank rules for angelia-dev/angelia#112**: `release.yanked` only for versions the watch has emitted, one event per watch per yank, repeating the stored classification with `cooldown_satisfied_at: null` and `detected_at` set to when the yank was seen; no un-yank event in v1.
 
 ## Licensing
 

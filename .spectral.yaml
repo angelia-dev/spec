@@ -290,3 +290,25 @@ rules:
     given: $.paths[*][?(@.operationId != 'createToken')]..examples[*].value..[?(@property === 'token')]
     then:
       function: undefined
+
+  # Every enum says whether it may gain values in a minor release (docs/api.md,
+  # Versioning and item 66). `true`: the server can return it, and clients must
+  # accept values they do not know. `false`: a closed set, or an enum that only
+  # appears in requests. The rule reads the document unresolved, so each enum is
+  # checked once, where it is written; `enum.length` skips a property named enum.
+  angelia-open-enum-marker:
+    description: Every enum has x-angelia-open-enum, true or false.
+    severity: error
+    given:
+      - $.paths..[?(@ && @.enum && @.enum.length)]
+      - $.components[parameters,headers,responses,requestBodies,schemas]..[?(@ && @.enum && @.enum.length)]
+    resolved: false
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          required: [x-angelia-open-enum]
+          properties:
+            x-angelia-open-enum:
+              type: boolean
