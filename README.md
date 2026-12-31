@@ -2,7 +2,7 @@
 
 Angelia event schema (CloudEvents types, JSON Schema) and OpenAPI specification.
 
-**Status:** 0.x draft, implemented by [Angelia](https://github.com/angelia-dev/angelia) v0.3.0. It can still change until spec 1.0.0 freezes it (see [Versioning](#versioning) and [proposal 0002](docs/proposals/0002-freeze-spec-v1.md)).
+**Status:** 0.x draft. [Angelia](https://github.com/angelia-dev/angelia) v0.3.0 implements spec 0.18.0. It can still change until spec 1.0.0 freezes it (see [Versioning](#versioning) and [proposal 0002](docs/proposals/0002-freeze-spec-v1.md)).
 
 Part of [Angelia](https://github.com/angelia-dev), the self-hosted release event bus. See the [core repository](https://github.com/angelia-dev/angelia) for the design docs.
 
@@ -89,6 +89,7 @@ Published `v<major>` schemas are not edited in a breaking way.
 Proposals [0001](docs/proposals/0001-release-event-v1-fields.md) (release event fields) and [0002](docs/proposals/0002-freeze-spec-v1.md) (the 1.0.0 freeze) were accepted with their recommendation for every question. What is left before or after spec 1.0:
 
 - **`dataschema`, `$id` and problem type URLs.** They stay the `https://github.com/angelia-dev/spec/...` identifiers of today, unless the project registers its own domain before the freeze.
+- **Subscription filter on `bump: prerelease`.** The `bump` filter accepts only `major`, `minor` and `patch`, and that set is closed ([docs/api.md](docs/api.md), item 66). If it should ever accept `prerelease`, that has to be decided before 1.0.0.
 - **OCI purl.** Until the `oci` source reports manifest digests, its `purl` is versionless with a `tag` qualifier. A minor release may refine it ([purl rules](docs/release-event-v1.md#purl-rules-per-source-kind)).
 - **GitLab purl.** A watch whose project is a numeric id has `purl: null` unless the source reports the project path. A minor release may refine it too.
 - **Later additive changes.** The `partitionkey` extension attribute (with the NATS, MQTT and Kafka sinks), a `release.unyanked` type, and a `release.advisory` type (PRD F15) are not in v1.

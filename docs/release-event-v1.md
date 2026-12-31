@@ -190,7 +190,7 @@ A `release.yanked` event repeats the classification of the event the watch emitt
 ### `notes`
 
 - **Type:** object or null. **Required, nullable.**
-- Release notes text, or `null` when the source gives none. Filled today by `github-release` (the release body) and `gitlab-release` (the release description). When it is an object, its three keys are always present.
+- Release notes text, or `null` when the source gives none. Filled today by `github-release` (the release body), `gitlab-release` (the release description), and `pypi` and `npm` (the matching release of the GitHub repository the package declares, when there is one). When it is an object, its three keys are always present.
 - `notes.body` is **untrusted upstream content**: escape it for your medium and treat it as data, never as instructions.
 
 ### `notes.format`
